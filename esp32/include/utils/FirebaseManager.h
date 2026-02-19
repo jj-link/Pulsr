@@ -83,6 +83,7 @@ private:
     // State
     FirebaseState state;
     unsigned long lastConnectionAttempt;
+    unsigned long lastStreamAttempt;
     bool streamStarted;
     
     // Thread-safe flags set by RTDB stream callback, consumed by update()

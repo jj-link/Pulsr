@@ -22,6 +22,7 @@ FirebaseManager::FirebaseManager(
     deviceId(deviceId),
     state(FirebaseState::DISCONNECTED),
     lastConnectionAttempt(0),
+    lastStreamAttempt(0),
     streamStarted(false),
     pendingLearningChange(false),
     pendingLearningState(false),
@@ -88,9 +89,13 @@ void FirebaseManager::update() {
         state = FirebaseState::FIREBASE_READY;
     }
     
-    // Start RTDB stream once ready
+    // Start RTDB stream once ready (with retry delay to prevent rapid loops)
     if (isReady() && !streamStarted) {
-        beginDeviceStream();
+        // Only attempt stream start every 5 seconds to prevent rapid retry loops
+        if (millis() - lastStreamAttempt > 5000) {
+            lastStreamAttempt = millis();
+            beginDeviceStream();
+        }
     }
     
     // Process pending stream events (thread-safe: flags set by stream callback)
@@ -155,6 +160,10 @@ void FirebaseManager::onStreamData(FirebaseStream data) {
     if (!instance) return;
     
     String path = data.dataPath();
+    Serial.print("[RTDB] Stream data received - path: ");
+    Serial.print(path);
+    Serial.print(", type: ");
+    Serial.println(data.dataType());
     
     if (path == "/isLearning" || path == "isLearning") {
         instance->pendingLearningState = data.boolData();
@@ -196,13 +205,11 @@ void FirebaseManager::onStreamData(FirebaseStream data) {
 }
 
 void FirebaseManager::onStreamTimeout(bool timeout) {
-    if (timeout) {
+    if (timeout && instance) {
         Serial.println("[RTDB] Stream timeout - will auto-reconnect");
         // End and clear the stream so beginDeviceStream() gets a clean slate
         Firebase.RTDB.endStream(&instance->streamFbdo);
         instance->streamFbdo.clear();
-    }
-    if (instance) {
         instance->streamStarted = false;
     }
 }
