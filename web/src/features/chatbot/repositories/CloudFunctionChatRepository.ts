@@ -15,8 +15,16 @@ export class CloudFunctionChatRepository implements IChatRepository {
       'chat'
     )
     
-    const result = await chatFunction(request)
-    return result.data
+    try {
+      const result = await chatFunction(request)
+      return result.data
+    } catch (error) {
+      // Extract error message from Firebase error
+      if (error instanceof Error) {
+        throw new Error(error.message)
+      }
+      throw error
+    }
   }
 }
 

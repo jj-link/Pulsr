@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Pulsr - IoT Remote Control App",
   "scripts": {
-    "dev": "concurrently \"npm run emulators\" \"npm run web:dev\" --names \"EMULATORS,WEB\" --prefix-colors \"cyan,magenta\"",
+    "dev": "concurrently \"npm run emulators\" \"npm run dev:web\" --names \"EMULATORS,WEB\" --prefix-colors \"cyan,magenta\"",
     "dev:web": "cd web && npm run dev",
     "emulators": "cd functions && npm run emulators",
     "build": "cd web && npm run build",

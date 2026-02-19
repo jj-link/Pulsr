@@ -2,6 +2,7 @@
  * Chat Cloud Function - handles AI chatbot interactions
  */
 const { OpenAI } = require('openai');
+const { HttpsError } = require('firebase-functions/v2/https');
 const { buildSystemPrompt } = require('./knowledgeLoader');
 
 // Initialize OpenAI client lazily
@@ -34,7 +35,7 @@ async function handleChat(request) {
   const { message, history } = request.data;
 
   if (!message || typeof message !== 'string') {
-    throw new Error('Invalid request: message is required');
+    throw new HttpsError('invalid-argument', 'Invalid request: message is required');
   }
 
   console.log('Chat request from user:', request.auth?.uid || 'anonymous');
@@ -43,7 +44,7 @@ async function handleChat(request) {
   // Check if OpenAI API key is configured
   if (!process.env.OPENAI_API_KEY) {
     console.error('OpenAI API key not configured');
-    throw new Error('AI service not configured. Please set OPENAI_API_KEY environment variable.');
+    throw new HttpsError('failed-precondition', 'AI service not configured. Please set OPENAI_API_KEY environment variable.');
   }
 
   try {
@@ -105,15 +106,15 @@ async function handleChat(request) {
     const errorMessage = error.message || 'Unknown error occurred';
     
     if (error.code === 'insufficient_quota') {
-      throw new Error('AI service temporarily unavailable. Please try again later.');
+      throw new HttpsError('resource-exhausted', 'AI service temporarily unavailable. Please try again later.');
     }
     
     if (error.code === 'context_length_exceeded') {
-      throw new Error('Message too long. Please try a shorter message.');
+      throw new HttpsError('invalid-argument', 'Message too long. Please try a shorter message.');
     }
     
     // Return the actual error message for debugging
-    throw new Error(`Chat error: ${errorMessage}`);
+    throw new HttpsError('internal', `Chat error: ${errorMessage}`);
   }
 }
 
