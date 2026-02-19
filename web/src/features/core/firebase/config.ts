@@ -1,8 +1,8 @@
 import { initializeApp, FirebaseApp } from 'firebase/app'
-import { getFirestore, Firestore } from 'firebase/firestore'
-import { getDatabase, Database } from 'firebase/database'
-import { getAuth, Auth } from 'firebase/auth'
-import { getFunctions, Functions } from 'firebase/functions'
+import { getFirestore, Firestore, connectFirestoreEmulator } from 'firebase/firestore'
+import { getDatabase, Database, connectDatabaseEmulator } from 'firebase/database'
+import { getAuth, Auth, connectAuthEmulator } from 'firebase/auth'
+import { getFunctions, Functions, connectFunctionsEmulator } from 'firebase/functions'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -27,6 +27,25 @@ export function initializeFirebase() {
     rtdb = getDatabase(app)
     auth = getAuth(app)
     functions = getFunctions(app)
+    
+    // Connect to emulators in development
+    if (import.meta.env.DEV && import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true') {
+      console.log('🔄 Connecting to Firebase Emulators...')
+      
+      // Firestore emulator
+      connectFirestoreEmulator(db, 'localhost', 8080)
+      
+      // Realtime Database emulator
+      connectDatabaseEmulator(rtdb, 'localhost', 9000)
+      
+      // Auth emulator
+      connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true })
+      
+      // Functions emulator
+      connectFunctionsEmulator(functions, 'localhost', 5001)
+      
+      console.log('✅ Connected to Firebase Emulators')
+    }
   }
   return { app, db, rtdb, auth, functions }
 }

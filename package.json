@@ -1,0 +1,21 @@
+{
+  "name": "pulsr",
+  "version": "1.0.0",
+  "description": "Pulsr - IoT Remote Control App",
+  "scripts": {
+    "dev": "concurrently \"npm run emulators\" \"npm run web:dev\" --names \"EMULATORS,WEB\" --prefix-colors \"cyan,magenta\"",
+    "dev:web": "cd web && npm run dev",
+    "emulators": "cd functions && npm run emulators",
+    "build": "cd web && npm run build",
+    "test": "cd web && npm run test",
+    "deploy:hosting": "firebase deploy --only hosting",
+    "deploy:functions": "cd functions && npm run deploy",
+    "postinstall": "cd web && npm install && cd ../functions && npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": "22"
+  }
+}
