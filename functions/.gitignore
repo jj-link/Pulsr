@@ -1,0 +1,12 @@
+# Environment variables (contains secrets)
+.env
+
+# Logs
+*.log
+
+# Firebase
+tmp/
+.firebase/
+
+# Node
+node_modules/

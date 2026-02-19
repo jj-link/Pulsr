@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate, useMatch, useLocation } from 'react-router-dom'
 import { useRepositories } from '@/features/core/context/RepositoryContext'
 import { useDevices } from '@/features/learning/hooks/useDevices'
+import { ChatWidget } from '@/features/chatbot/components/ChatWidget'
 import './AppLayout.css'
 
 export function AppLayout() {
@@ -75,6 +76,9 @@ export function AppLayout() {
       <main className="app-content">
         <Outlet />
       </main>
+      
+      {/* AI Chatbot Widget - available on all pages */}
+      <ChatWidget />
     </div>
   )
 }
