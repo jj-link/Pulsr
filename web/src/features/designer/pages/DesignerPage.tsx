@@ -5,12 +5,13 @@ import { useCommands } from '@/features/learning/hooks/useCommands'
 import { useLayout } from '../hooks/useLayout'
 import { DeviceSelector } from '@/features/learning/components/DeviceSelector'
 import { ButtonConfigModal } from '../components/ButtonConfigModal'
+import { CreateDeviceModal } from '@/features/learning/components/CreateDeviceModal'
 import { LayoutButton } from '@/features/core/types'
 import './DesignerPage.css'
 
 export function DesignerPage() {
   const { deviceRepository, commandRepository } = useRepositories()
-  const { devices, setLearningMode, clearPendingSignal } = useDevices(deviceRepository)
+  const { devices, setLearningMode, clearPendingSignal, createDevice } = useDevices(deviceRepository)
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null)
   const { commands } = useCommands(commandRepository, selectedDeviceId)
   const {
@@ -29,6 +30,7 @@ export function DesignerPage() {
   const selectedDevice = devices.find((d) => d.id === selectedDeviceId)
 
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [showCreateDeviceModal, setShowCreateDeviceModal] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingPosition, setEditingPosition] = useState<{ row: number; col: number }>({ row: 0, col: 0 })
   const [editingButton, setEditingButton] = useState<LayoutButton | null>(null)
@@ -91,6 +93,16 @@ export function DesignerPage() {
     return newCommand.id
   }
 
+  const handleCreateDevice = async (name: string, deviceId: string) => {
+    setShowCreateDeviceModal(false)
+    try {
+      const device = await createDevice(name, deviceId, 'user_123')
+      setSelectedDeviceId(device.id)
+    } catch {
+      // error is surfaced via useDevices error state
+    }
+  }
+
   const handleModalClose = () => {
     setModalOpen(false)
     if (selectedDevice?.isLearning) {
@@ -116,6 +128,7 @@ export function DesignerPage() {
           devices={devices}
           selectedDeviceId={selectedDeviceId}
           onSelectDevice={setSelectedDeviceId}
+          onCreateDevice={() => setShowCreateDeviceModal(true)}
         />
       </div>
 
@@ -217,6 +230,11 @@ export function DesignerPage() {
       {selectedDeviceId && loading && (
         <p className="designer-loading">Loading layout...</p>
       )}
+      <CreateDeviceModal
+        isOpen={showCreateDeviceModal}
+        onClose={() => setShowCreateDeviceModal(false)}
+        onCreate={handleCreateDevice}
+      />
     </div>
   )
 }

@@ -49,9 +49,13 @@ export function LearningPage() {
   }
 
   const handleCreateDevice = async (name: string, deviceId: string) => {
-    const device = await createDevice(name, deviceId, 'user_123')
-    setSelectedDeviceId(device.id)
     setShowCreateDeviceModal(false)
+    try {
+      const device = await createDevice(name, deviceId, 'user_123')
+      setSelectedDeviceId(device.id)
+    } catch {
+      // error is surfaced via useDevices error state
+    }
   }
 
   return (

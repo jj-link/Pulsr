@@ -1,4 +1,5 @@
 import { Device } from '@/features/core/types'
+import './DeviceSelector.css'
 
 interface DeviceSelectorProps {
   devices: Device[]
@@ -14,8 +15,9 @@ export function DeviceSelector({
   onCreateDevice,
 }: DeviceSelectorProps) {
   return (
-    <div>
+    <div className="device-selector">
       <select
+        className="device-selector-select"
         value={selectedDeviceId || ''}
         onChange={(e) => onSelectDevice(e.target.value)}
       >
@@ -26,7 +28,11 @@ export function DeviceSelector({
           </option>
         ))}
       </select>
-      {onCreateDevice && <button onClick={onCreateDevice}>+ New Device</button>}
+      {onCreateDevice && (
+        <button className="device-selector-new-btn" onClick={onCreateDevice} type="button">
+          + New Device
+        </button>
+      )}
     </div>
   )
 }
